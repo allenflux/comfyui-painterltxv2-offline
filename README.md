@@ -1,25 +1,20 @@
-# PainterLTXV2
+<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="PainterLTXV2 · 用首尾帧约束视频并分路解码音画"></h1>
+
+<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a>　<a href="https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/152-ltx-video-latent.json"><img src="docs-cn/art/example.svg" alt="示例工作流" width="144"></a></p>
 
 为 LTX 视频生成准备首尾帧约束和音视频潜变量。可对已有潜变量放大后再采样，并分别取出视频与音频分量进行解码。
 
-[节点索引](#catalog)　·　[示例工作流 ↗](https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/152-ltx-video-latent.json)　·　[打包说明](PACKAGING.md)　·　[原版说明](#original)
-
 ## 使用示例
 
-```mermaid
-flowchart LR
-    A["指定首帧和尾帧"] --> B["设定时长对应的帧数"] --> C["构建音视频潜变量"] --> D["采样后分路解码"]
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style C fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![指定首帧和尾帧 → 设定时长对应的帧数 → 构建音视频潜变量 → 采样后分路解码](docs-cn/art/workflow.svg)
+
+<a name="install"></a>
 
 ## 安装与定位
 
 接口参考版本 **1.0.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
 
-在已配置对应 Registry 的 ComfyUI 环境中，使用以下命令安装指定版本。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
 
 ```bash
 comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --exit-on-fail
@@ -31,7 +26,7 @@ comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --e
 
 ## 节点索引
 
-点击节点名查看接线图。蓝色表示必填项，橙色表示可选项，绿色表示输出。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
+点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
 
 | 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
 |:---|:---|---:|:---|
@@ -45,17 +40,7 @@ comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --e
 
 工作流标识 `PainterLTX2V`　·　菜单 `latent/video/ltxv`
 
-```mermaid
-flowchart LR
-    N["Painter LTX2V"]
-    A["video_vae · VAE<br/>width · INT<br/>height · INT<br/>length · INT<br/>另有 2 项"] -->|必填| N
-    B["audio_vae · VAE<br/>start_image · IMAGE<br/>end_image · IMAGE"] -->|可选| N
-    N -->|输出| Z["latent · LATENT<br/>video_latent · LATENT<br/>audio_latent · LATENT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![Painter LTX2V · 接线图](docs-cn/art/node-001.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -78,17 +63,7 @@ flowchart LR
 
 工作流标识 `PainterLTX2VPlus`　·　菜单 `latent/video/ltxv`
 
-```mermaid
-flowchart LR
-    N["Painter LTX2V Plus"]
-    A["video_vae · VAE<br/>width · INT<br/>height · INT<br/>length · INT<br/>另有 2 项"] -->|必填| N
-    B["audio_vae · VAE<br/>start_image · IMAGE<br/>end_image · IMAGE<br/>latent · LATENT<br/>另有 1 项"] -->|可选| N
-    N -->|输出| Z["latent · LATENT<br/>video_latent · LATENT<br/>audio_latent · LATENT<br/>width · INT<br/>另有 1 项"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![Painter LTX2V Plus · 接线图](docs-cn/art/node-002.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -115,17 +90,7 @@ flowchart LR
 
 工作流标识 `PainterSamplerLTXV`　·　菜单 `sampling`
 
-```mermaid
-flowchart LR
-    N["PainterSamplerLTXV"]
-    A["model · MODEL<br/>add_noise · COMBO<br/>noise_seed · INT<br/>steps · INT<br/>另有 9 项"] -->|必填| N
-    B["video_latent · LATENT<br/>audio_latent · LATENT<br/>sigmas · SIGMAS"] -->|可选| N
-    N -->|输出| Z["latent · LATENT<br/>video_latent · LATENT<br/>audio_latent · LATENT"]
-    style N fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style A fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style B fill:#fef3c7,stroke:#d97706,color:#78350f
-    style Z fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-```
+![PainterSamplerLTXV · 接线图](docs-cn/art/node-003.svg)
 
 | 方向 | 端口或参数 | 数据类型 | 说明或取值 |
 |:---|:---|:---|:---|
@@ -148,6 +113,10 @@ flowchart LR
 | 输出 1 | `latent` | `LATENT` | 潜空间样本 |
 | 输出 2 | `video_latent` | `LATENT` | 潜空间样本 |
 | 输出 3 | `audio_latent` | `LATENT` | 潜空间样本 |
+
+## 参考资料
+
+[打包说明](PACKAGING.md)　 / 　[原版说明](#original)
 
 <a name="original"></a>
 
