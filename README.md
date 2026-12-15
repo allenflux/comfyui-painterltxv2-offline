@@ -1,42 +1,77 @@
-<h1 align="center"><img width="100%" src="docs-cn/art/header.svg" alt="PainterLTXV2 · 用首尾帧约束视频并分路解码音画"></h1>
+# PainterLTXV2
 
-<p align="center"><a href="#catalog"><img src="docs-cn/art/catalog.svg" alt="节点索引" width="144"></a>　<a href="#install"><img src="docs-cn/art/setup.svg" alt="安装指南" width="144"></a>　<a href="https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/152-ltx-video-latent.json"><img src="docs-cn/art/example.svg" alt="示例工作流" width="144"></a></p>
+简体中文 · [English](README.en.md)
 
-为 LTX 视频生成准备首尾帧约束和音视频潜变量。可对已有潜变量放大后再采样，并分别取出视频与音频分量进行解码。
+## 简介
 
-## 使用示例
+为 LTX 视频生成准备首尾帧约束和音视频潜变量。
 
-![指定首帧和尾帧 → 设定时长对应的帧数 → 构建音视频潜变量 → 采样后分路解码](docs-cn/art/workflow.svg)
+**主要功能**
+
+- 可同时指定首帧和尾帧
+- 支持联合潜变量及独立的音频、视频潜变量输出
+- 采样器可指定起止步数和自定义噪声序列
+
+<a name="catalog"></a>
+
+[查看全部 3 个节点及接线图](#ports)
+
+## 示例
+
+<details>
+<summary>指定首尾帧并生成音视频</summary>
+
+指定首尾画面后，按目标时长和帧率设置视频帧数。构建音视频联合潜变量并送入采样器，采样结束后分别解码画面和音频。
+
+相关节点　[Painter LTX2V](#node-1) · [PainterSamplerLTXV](#node-3)
+
+![指定首尾帧并生成音视频](docs-cn/art/workflow.svg)
+
+![Painter LTX2V 接线图](docs-cn/art/node-001.svg)
+
+</details>
+
+<details>
+<summary>初始化视频潜变量</summary>
+
+使用 `pixel_space` VAE 为 `64 × 64` 的视频初始化潜变量，设置为 `9` 帧、每秒 `24` 帧。
+
+示例节点　[Painter LTX2V](#node-1)
+
+![初始化视频潜变量](docs-cn/art/node-001.svg)
+
+</details>
+
+## ComfyUI 工作流
+
+[初始化视频潜变量 · API JSON](https://github.com/allenflux/comfyui-workflow-checks/blob/main/workflows/152-ltx-video-latent.json)
+
+预览文本应包含 `'noise_mask': tensor`。
+
+[分两阶段生成并放大带声视频 · JSON](LTXV-workflow.json)
 
 <a name="install"></a>
 
-## 安装与定位
+## 安装
 
-接口参考版本 **1.0.3**　·　**3** 个节点　·　部署基线 **Linux x86_64 / Python 3.12 / ComfyUI 0.48.1**
-
-配置好对应的 Registry 后，执行以下命令。`--no-deps` 会跳过依赖安装，运行时使用镜像和包内提供的依赖。
+先安装 [ComfyUI](https://github.com/Comfy-Org/ComfyUI) 和 `comfy-cli`，将 CLI 指向提供此版本的 Registry。
 
 ```bash
 comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --exit-on-fail
 ```
 
-重启 ComfyUI 后，在画布上双击并搜索 **Painter LTX2V**。导入 API 工作流时，用下表中的 `class_type` 核对节点标识。
+`--no-deps` 会跳过依赖安装，运行时使用镜像和包中已有的依赖。重启 ComfyUI 后，双击画布搜索 `Painter LTX2V`。
 
-<a name="catalog"></a>
+参考环境为 Linux x86_64、Python 3.12 和 ComfyUI 0.48.1。
 
-## 节点索引
+<a name="ports"></a>
 
-点击节点名查看接线图。实线表示必填输入或输出，虚线表示可选输入。`COMBO` 表示下拉选择。端口较多时，图中每组展示前四项，完整顺序见图下方的表格。
-
-| 节点接线图 | 工作流 class_type | 必填 / 可选 | 输出类型 |
-|:---|:---|---:|:---|
-| [Painter LTX2V](#node-1) | `PainterLTX2V` | 6 / 3 | `LATENT` |
-| [Painter LTX2V Plus](#node-2) | `PainterLTX2VPlus` | 6 / 5 | `LATENT` · `INT` |
-| [PainterSamplerLTXV](#node-3) | `PainterSamplerLTXV` | 13 / 3 | `LATENT` |
+## 参数与接线图
 
 <a name="node-1"></a>
 
-### Painter LTX2V
+<details>
+<summary>Painter LTX2V</summary>
 
 工作流标识 `PainterLTX2V`　·　菜单 `latent/video/ltxv`
 
@@ -57,9 +92,12 @@ comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --e
 | 输出 2 | `video_latent` | `LATENT` | 潜空间样本 |
 | 输出 3 | `audio_latent` | `LATENT` | 潜空间样本 |
 
+</details>
+
 <a name="node-2"></a>
 
-### Painter LTX2V Plus
+<details>
+<summary>Painter LTX2V Plus</summary>
 
 工作流标识 `PainterLTX2VPlus`　·　菜单 `latent/video/ltxv`
 
@@ -84,9 +122,12 @@ comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --e
 | 输出 4 | `width` | `INT` | 整数 |
 | 输出 5 | `height` | `INT` | 整数 |
 
+</details>
+
 <a name="node-3"></a>
 
-### PainterSamplerLTXV
+<details>
+<summary>PainterSamplerLTXV</summary>
 
 工作流标识 `PainterSamplerLTXV`　·　菜单 `sampling`
 
@@ -114,13 +155,13 @@ comfy node install comfyui-painterltxv2-offline@1.0.3 --mode local --no-deps --e
 | 输出 2 | `video_latent` | `LATENT` | 潜空间样本 |
 | 输出 3 | `audio_latent` | `LATENT` | 潜空间样本 |
 
-## 参考资料
+</details>
 
-[打包说明](PACKAGING.md)　 / 　[原版说明](#original)
+---
+
+[打包说明](PACKAGING.md)
 
 <a name="original"></a>
-
-## 原版说明
 
 <details>
 <summary>展开查看原有文档、来源与版本说明</summary>
